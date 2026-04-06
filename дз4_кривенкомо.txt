@@ -1,0 +1,341 @@
+1. Створіть базу даних для керування бібліотекою книг згідно зі структурою, наведеною нижче. Використовуйте DDL-команди для створення необхідних таблиць та їх зв'язків.
+Структура БД
+a) Назва схеми — “LibraryManagement”
+b) Таблиця "authors":
+author_id (INT, автоматично зростаючий PRIMARY KEY)
+author_name (VARCHAR)
+c) Таблиця "genres":
+genre_id (INT, автоматично зростаючий PRIMARY KEY)
+genre_name (VARCHAR)
+d) Таблиця "books":
+book_id (INT, автоматично зростаючий PRIMARY KEY)
+title (VARCHAR)
+publication_year (YEAR)
+author_id (INT, FOREIGN KEY зв'язок з "Authors")
+genre_id (INT, FOREIGN KEY зв'язок з "Genres")
+e) Таблиця "users":
+user_id (INT, автоматично зростаючий PRIMARY KEY)
+username (VARCHAR)
+email (VARCHAR)
+f) Таблиця "borrowed_books":
+borrow_id (INT, автоматично зростаючий PRIMARY KEY)
+book_id (INT, FOREIGN KEY зв'язок з "Books")
+user_id (INT, FOREIGN KEY зв'язок з "Users")
+borrow_date (DATE)
+return_date (DATE)
+
+CREATE SCHEMA `LibraryManagement`;
+
+USE LibraryManagement;
+
+CREATE TABLE IF NOT EXISTS authors (
+	author_id INT AUTO_INCREMENT PRIMARY KEY,
+    author_name VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS genres (
+	genre_id INT AUTO_INCREMENT PRIMARY KEY,
+    genre_name VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS books (
+	book_id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(50),
+    publication_year YEAR,
+    author_id INT, 
+    genre_id INT,
+    FOREIGN KEY (author_id) REFERENCES authors(author_id),
+    FOREIGN KEY (genre_id) REFERENCES genres(genre_id)    
+);
+
+CREATE TABLE IF NOT EXISTS users (
+	user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50),
+    email VARCHAR(50)    
+);
+
+CREATE TABLE IF NOT EXISTS borrowed_books (
+	borrow_id INT AUTO_INCREMENT PRIMARY KEY,
+    borrow_date DATE,
+    return_date DATE,
+	book_id INT,
+    user_id INT,
+    FOREIGN KEY (book_id) REFERENCES books(book_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)    
+);
+
+2. Заповніть таблиці простими видуманими тестовими даними. Достатньо одного-двох рядків у кожну таблицю.
+
+INSERT INTO authors (author_name) VALUES 
+('J.K. Rowling'),
+('George R.R. Martin');
+
+INSERT INTO genres (genre_name) VALUES 
+('Fantasy'),
+('Adventure');
+
+INSERT INTO books (title, publication_year, author_id, genre_id) VALUES 
+('Harry Potter and the Philosopher Stone', 1997, 1, 1),
+('A Game of Thrones', 1996, 2, 1);
+
+INSERT INTO users (username, email) VALUES 
+('john_doe', 'john@example.com'),
+('jane_smith', 'jane@example.com');
+
+INSERT INTO borrowed_books (book_id, user_id, borrow_date, return_date) VALUES 
+(1, 1, '2024-01-15', '2024-02-15'),
+(2, 2, '2024-02-01', '2024-03-01');
+
+3. Перейдіть до бази даних, з якою працювали у темі 3. Напишіть запит за допомогою операторів FROM та INNER JOIN, що об’єднує всі таблиці даних, 
+які ми завантажили з файлів: order_details, orders, customers, products, categories, employees, shippers, suppliers. 
+Для цього ви маєте знайти спільні ключі.
+
+SELECT 
+    od.order_id,
+    od.product_id,
+    od.quantity,
+    o.date AS order_date,
+    o.customer_id,
+    o.employee_id,
+    c.name AS customer_name,
+    c.city,
+    p.name AS product_name,
+    p.price,
+    cat.name AS category_name,
+    e.first_name,
+    e.last_name,
+    s.name AS shipper_name,
+    sup.name AS supplier_name
+FROM goit_rdb_hw_03.order_details od
+INNER JOIN goit_rdb_hw_03.orders o ON od.order_id = o.id
+INNER JOIN goit_rdb_hw_03.customers c ON o.customer_id = c.id
+INNER JOIN goit_rdb_hw_03.products p ON od.product_id = p.id
+INNER JOIN goit_rdb_hw_03.categories cat ON p.category_id = cat.id
+INNER JOIN goit_rdb_hw_03.employees e ON o.employee_id = e.employee_id
+INNER JOIN goit_rdb_hw_03.shippers s ON o.shipper_id = s.id
+INNER JOIN goit_rdb_hw_03.suppliers sup ON p.supplier_id = sup.id
+ORDER BY od.order_id;
+
+4. Виконайте запити, перелічені нижче.
+Визначте, скільки рядків ви отримали (за допомогою оператора COUNT).
+💡 Не забувайте робити скриншоти результатів і запитів
+
+SELECT COUNT(*)
+FROM (SELECT 
+		od.order_id,
+		od.product_id,
+		od.quantity,
+		o.date AS order_date,
+		o.customer_id,
+		o.employee_id,
+		c.name AS customer_name,
+		c.city,
+		p.name AS product_name,
+		p.price,
+		cat.name AS category_name,
+		e.first_name,
+		e.last_name,
+		s.name AS shipper_name,
+		sup.name AS supplier_name
+	FROM goit_rdb_hw_03.order_details od
+	INNER JOIN goit_rdb_hw_03.orders o ON od.order_id = o.id
+	INNER JOIN goit_rdb_hw_03.customers c ON o.customer_id = c.id
+	INNER JOIN goit_rdb_hw_03.products p ON od.product_id = p.id
+	INNER JOIN goit_rdb_hw_03.categories cat ON p.category_id = cat.id
+	INNER JOIN goit_rdb_hw_03.employees e ON o.employee_id = e.employee_id
+	INNER JOIN goit_rdb_hw_03.shippers s ON o.shipper_id = s.id
+	INNER JOIN goit_rdb_hw_03.suppliers sup ON p.supplier_id = sup.id
+	ORDER BY od.order_id) AS t1;
+
+4.1. Змініть декілька операторів INNER на LEFT чи RIGHT. Визначте, що відбувається з кількістю рядків. Чому? Напишіть відповідь у текстовому файлі.
+SELECT COUNT(*)
+FROM (SELECT 
+		od.order_id,
+		od.product_id,
+		od.quantity,
+		o.date AS order_date,
+		o.customer_id,
+		o.employee_id,
+		c.name AS customer_name,
+		c.city,
+		p.name AS product_name,
+		p.price,
+		cat.name AS category_name,
+		e.first_name,
+		e.last_name,
+		s.name AS shipper_name,
+		sup.name AS supplier_name
+	FROM goit_rdb_hw_03.order_details od
+	LEFT JOIN goit_rdb_hw_03.orders o ON od.order_id = o.id
+	LEFT JOIN goit_rdb_hw_03.customers c ON o.customer_id = c.id
+	LEFT JOIN goit_rdb_hw_03.products p ON od.product_id = p.id
+	LEFT JOIN goit_rdb_hw_03.categories cat ON p.category_id = cat.id
+	LEFT JOIN goit_rdb_hw_03.employees e ON o.employee_id = e.employee_id
+	LEFT JOIN goit_rdb_hw_03.shippers s ON o.shipper_id = s.id
+	LEFT JOIN goit_rdb_hw_03.suppliers sup ON p.supplier_id = sup.id
+	ORDER BY od.order_id) AS t1;
+
+Кількість записів ідентична, бо немає рядків, які мали б посилання на неіснуючі записи в інших таблицях
+
+4.2. На основі запита з пункта 3 виконайте наступне: оберіть тільки ті рядки, де employee_id > 3 та ≤ 10.
+
+SELECT *
+FROM (SELECT 
+		od.order_id,
+		od.product_id,
+		od.quantity,
+		o.date AS order_date,
+		o.customer_id,
+		o.employee_id,
+		c.name AS customer_name,
+		c.city,
+		p.name AS product_name,
+		p.price,
+		cat.name AS category_name,
+		e.first_name,
+		e.last_name,
+		s.name AS shipper_name,
+		sup.name AS supplier_name
+	FROM goit_rdb_hw_03.order_details od
+	LEFT JOIN goit_rdb_hw_03.orders o ON od.order_id = o.id
+	LEFT JOIN goit_rdb_hw_03.customers c ON o.customer_id = c.id
+	LEFT JOIN goit_rdb_hw_03.products p ON od.product_id = p.id
+	LEFT JOIN goit_rdb_hw_03.categories cat ON p.category_id = cat.id
+	LEFT JOIN goit_rdb_hw_03.employees e ON o.employee_id = e.employee_id
+	LEFT JOIN goit_rdb_hw_03.shippers s ON o.shipper_id = s.id
+	LEFT JOIN goit_rdb_hw_03.suppliers sup ON p.supplier_id = sup.id
+	ORDER BY od.order_id) AS t1
+    WHERE employee_id > 3 AND employee_id <=10
+    ;
+
+4.3. Згрупуйте за іменем категорії, порахуйте кількість рядків у групі, середню кількість товару (кількість товару знаходиться в order_details.quantity)
+
+SELECT t1.category_name, COUNT(*) qty, AVG(t1.quantity) mean_qty
+FROM (SELECT 
+		od.order_id,
+		od.product_id,
+		od.quantity,
+		o.date AS order_date,
+		o.customer_id,
+		o.employee_id,
+		c.name AS customer_name,
+		c.city,
+		p.name AS product_name,
+		p.price,
+		cat.name AS category_name,
+		e.first_name,
+		e.last_name,
+		s.name AS shipper_name,
+		sup.name AS supplier_name
+	FROM goit_rdb_hw_03.order_details od
+	LEFT JOIN goit_rdb_hw_03.orders o ON od.order_id = o.id
+	LEFT JOIN goit_rdb_hw_03.customers c ON o.customer_id = c.id
+	LEFT JOIN goit_rdb_hw_03.products p ON od.product_id = p.id
+	LEFT JOIN goit_rdb_hw_03.categories cat ON p.category_id = cat.id
+	LEFT JOIN goit_rdb_hw_03.employees e ON o.employee_id = e.employee_id
+	LEFT JOIN goit_rdb_hw_03.shippers s ON o.shipper_id = s.id
+	LEFT JOIN goit_rdb_hw_03.suppliers sup ON p.supplier_id = sup.id
+	ORDER BY od.order_id) AS t1
+GROUP BY t1.category_name
+;
+
+4.4. Відфільтруйте рядки, де середня кількість товару більша за 21.
+
+SELECT t1.category_name, COUNT(*) qty, AVG(t1.quantity) mean_qty
+FROM (SELECT 
+		od.order_id,
+		od.product_id,
+		od.quantity,
+		o.date AS order_date,
+		o.customer_id,
+		o.employee_id,
+		c.name AS customer_name,
+		c.city,
+		p.name AS product_name,
+		p.price,
+		cat.name AS category_name,
+		e.first_name,
+		e.last_name,
+		s.name AS shipper_name,
+		sup.name AS supplier_name
+	FROM goit_rdb_hw_03.order_details od
+	LEFT JOIN goit_rdb_hw_03.orders o ON od.order_id = o.id
+	LEFT JOIN goit_rdb_hw_03.customers c ON o.customer_id = c.id
+	LEFT JOIN goit_rdb_hw_03.products p ON od.product_id = p.id
+	LEFT JOIN goit_rdb_hw_03.categories cat ON p.category_id = cat.id
+	LEFT JOIN goit_rdb_hw_03.employees e ON o.employee_id = e.employee_id
+	LEFT JOIN goit_rdb_hw_03.shippers s ON o.shipper_id = s.id
+	LEFT JOIN goit_rdb_hw_03.suppliers sup ON p.supplier_id = sup.id
+	ORDER BY od.order_id) AS t1
+GROUP BY t1.category_name
+HAVING mean_qty > 21
+;
+
+4.5. Відсортуйте рядки за спаданням кількості рядків.
+
+SELECT t1.category_name, COUNT(*) qty, AVG(t1.quantity) mean_qty
+FROM (SELECT 
+		od.order_id,
+		od.product_id,
+		od.quantity,
+		o.date AS order_date,
+		o.customer_id,
+		o.employee_id,
+		c.name AS customer_name,
+		c.city,
+		p.name AS product_name,
+		p.price,
+		cat.name AS category_name,
+		e.first_name,
+		e.last_name,
+		s.name AS shipper_name,
+		sup.name AS supplier_name
+	FROM goit_rdb_hw_03.order_details od
+	LEFT JOIN goit_rdb_hw_03.orders o ON od.order_id = o.id
+	LEFT JOIN goit_rdb_hw_03.customers c ON o.customer_id = c.id
+	LEFT JOIN goit_rdb_hw_03.products p ON od.product_id = p.id
+	LEFT JOIN goit_rdb_hw_03.categories cat ON p.category_id = cat.id
+	LEFT JOIN goit_rdb_hw_03.employees e ON o.employee_id = e.employee_id
+	LEFT JOIN goit_rdb_hw_03.shippers s ON o.shipper_id = s.id
+	LEFT JOIN goit_rdb_hw_03.suppliers sup ON p.supplier_id = sup.id
+	ORDER BY od.order_id) AS t1
+GROUP BY t1.category_name
+HAVING mean_qty > 21
+ORDER BY qty DESC
+;
+
+4.6. Виведіть на екран (оберіть) чотири рядки з пропущеним першим рядком.
+
+SELECT t1.category_name, COUNT(*) qty, AVG(t1.quantity) mean_qty
+FROM (SELECT 
+		od.order_id,
+		od.product_id,
+		od.quantity,
+		o.date AS order_date,
+		o.customer_id,
+		o.employee_id,
+		c.name AS customer_name,
+		c.city,
+		p.name AS product_name,
+		p.price,
+		cat.name AS category_name,
+		e.first_name,
+		e.last_name,
+		s.name AS shipper_name,
+		sup.name AS supplier_name
+	FROM goit_rdb_hw_03.order_details od
+	LEFT JOIN goit_rdb_hw_03.orders o ON od.order_id = o.id
+	LEFT JOIN goit_rdb_hw_03.customers c ON o.customer_id = c.id
+	LEFT JOIN goit_rdb_hw_03.products p ON od.product_id = p.id
+	LEFT JOIN goit_rdb_hw_03.categories cat ON p.category_id = cat.id
+	LEFT JOIN goit_rdb_hw_03.employees e ON o.employee_id = e.employee_id
+	LEFT JOIN goit_rdb_hw_03.shippers s ON o.shipper_id = s.id
+	LEFT JOIN goit_rdb_hw_03.suppliers sup ON p.supplier_id = sup.id
+	ORDER BY od.order_id) AS t1
+GROUP BY t1.category_name
+HAVING mean_qty > 21
+ORDER BY qty DESC
+LIMIT 4
+OFFSET 1
+;
+
